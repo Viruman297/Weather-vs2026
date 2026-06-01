@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+   .weather-card {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+    h1 { color: #333; margin-bottom: 20px; font-size: 28px; }
+   .search-box { display: flex; gap: 10px; margin-bottom: 20px; }
+    input {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      outline: none;
+    }
+    input:focus { border-color: #667eea; }
+    button {
+      padding: 12px 20px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    button:hover { background: #5568d3; }
+   .weather-info { margin-top: 20px; }
+   .temp { font-size: 48px; font-weight: bold; color: #333; }
+   .city { font-size: 24px; color: #666; margin: 10px 0; }
+   .desc { font-size: 18px; color: #777; text-transform: capitalize; }
+   .details {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+    }
+   .detail { color: #666; }
+   .detail strong { display: block; color: #333; font-size: 18px; }
+   .error { color: #e74c3c; margin-top: 15px; display: none; }
+   .hidden { display: none; }
+    #icon { width: 100px; height: 100px; }
+  </style>
+</head>
+<body>
+  <div class="weather-card">
+    <h1>Weather App</h1>
+
+    <div class="search-box">
+      <input type="text" id="cityInput" placeholder="Enter city name..." value="Delhi">
+      <button id="searchBtn">Search</button>
+    </div>
+
+    <p class="error" id="error">City not found. Try again.</p>
+
+    <div class="weather-info hidden" id="weatherInfo">
+      <img id="icon" src="" alt="Weather icon">
+      <div class="temp" id="temp">--°C</div>
+      <div class="city" id="city">--</div>
+      <div class="desc" id="desc">--</div>
+
+      <div class="details">
+        <div class="detail">
+          Humidity
+          <strong id="humidity">--%</strong>
+        </div>
+        <div class="detail">
+          Wind
+          <strong id="wind">-- m/s</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const apiKey = "f3f644a34a7361769f4382b4f0b567e2";  
+
+    const cityInput = document.getElementById('cityInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const weatherInfo = document.getElementById('weatherInfo');
+    const errorMsg = document.getElementById('error');
+
+    async function getWeather(city) {
+      if (!city) return;
+
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+      try {
+        errorMsg.style.display = 'none';
+        const response = await fetch(url);
+
+        if (!response.ok) throw new Error('City not found');
+
+        const data = await response.json();
+
+        // Update UI
+        document.getElementById('temp').textContent = Math.round(data.main.temp) + '°C';
+        document.getElementById('city').textContent = data.name;
+        document.getElementById('desc').textContent = data.weather[0].description;
+        document.getElementById('humidity').textContent = data.main.humidity + '%';
+        document.getElementById('wind').textContent = data.wind.speed + ' m/s';
+        document.getElementById('icon').src = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+
+        weatherInfo.classList.remove('hidden');
+
+        // Save last city
+        localStorage.setItem('lastCity', city);
+
+      } catch (error) {
+        weatherInfo.classList.add('hidden');
+        errorMsg.style.display = 'block';
+      }
+    }
+
+    // Button click
+    searchBtn.addEventListener('click', () => {
+      getWeather(cityInput.value);
+    });
+
+    // Enter key press
+    cityInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') getWeather(cityInput.value);
+    });
+
+    // Load last searched city on page load
+    window.addEventListener('load', () => {
+      const lastCity = localStorage.getItem('lastCity') || 'Delhi';
+      cityInput.value = lastCity;
+      getWeather(lastCity);
+    });
+  </script>
+</body>
+</html>
